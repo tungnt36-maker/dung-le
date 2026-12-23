@@ -137,9 +137,9 @@ a{color:#ff9a78;font-weight:600}progress{-webkit-appearance:none;appearance:none
       <label class="f">Người xem đang vướng gì?<input id="b-vande" placeholder="Để trống thì AI tự tìm"></label>
       <label class="f">Xem xong phải nhớ điều gì?<input id="b-y" placeholder="Một câu duy nhất, để trống thì AI tự tìm"></label>
       <label class="f">Dặn thêm<input id="b-dan" placeholder="Mở đầu bằng cảnh rót cà phê"></label>
-      <label class="ck"><input type="checkbox" id="two" checked>Tổng biên tập soi lại và sửa (kỹ hơn, tốn thêm một lượt Claude)</label>
+      <label class="ck"><input type="checkbox" id="two" checked>Tổng biên tập soi lại và sửa (kỹ hơn, tốn thêm một lượt AI)</label>
       <button class="go big" id="aiGo">AI xem clip và dựng</button>
-      <button id="quick">Dựng nhanh, không dùng Claude</button>
+      <button id="quick">Dựng nhanh, không cần AI</button>
       <div class="msg" id="aiMsg" role="status">AI xem khung hình thu nhỏ và nghe lời nói trong clip, rồi chọn cảnh, viết lời, đọc và lên chữ. Cần bật AI ở góc trên. Chưa bật thì dùng Dựng nhanh.</div>
       <div class="box" id="fixBox" hidden><label class="f">Muốn sửa gì cứ nói<textarea id="fix" rows="2" placeholder="Câu mở đầu gắt hơn, bỏ cảnh hai, nhạc chậm lại"></textarea></label><div class="pick" id="fixHint"></div><button id="fixGo" class="go">Sửa theo lời dặn</button></div>
       <div class="box" id="coreBox" hidden><b>Bản chất video này</b><span id="coreAi"></span>
@@ -282,22 +282,28 @@ dialog h2{margin:0;font-size:21px;letter-spacing:-.02em}dialog .g{display:grid;g
 <div id="pill" role="status" hidden><i></i><span id="pillT"></span><progress id="pillP" max="1" value="0" hidden></progress></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dAI"><div class="g"><h2>Bật AI</h2>
-<p>Không bật vẫn dựng được: Một chạm và Dựng nhanh sẽ viết lời theo mẫu. Bật lên thì Claude xem clip, chọn cảnh và viết lời riêng cho món hàng.</p>
-<label class="f">API key Claude<input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
-<p>Lấy key ở <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, cần nạp tiền trước. Key chỉ lưu trong máy này và chỉ gửi thẳng tới Claude. Đừng đưa máy có key cho khách.</p>
-<div class="msg" id="kMsg" role="status"></div><p>Dựng Lẹ bản 1.7</p>
-<div class="row"><button class="go" id="kLuu">Lưu và thử</button><button id="kXoa" hidden>Xóa key</button><button id="kDong">Đóng</button></div></div></dialog>
+<p>Không bật vẫn dựng được, app viết lời theo mẫu. Bật lên thì AI xem ảnh cắt từ clip, chọn cảnh và viết lời riêng cho món hàng.</p>
+<div class="seg" id="kHang" role="group" aria-label="Chọn AI"></div>
+<label class="f"><span id="kTen">Khóa</span><input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<p><a id="kLay" target="_blank" rel="noopener"></a>. <span id="kGhi"></span></p>
+<label class="f" id="kMauO" hidden>Mẫu AI<select id="kMau"></select></label>
+<label class="ck" id="kTuO" hidden><input type="checkbox" id="kTu">AI này lỗi hay hết lượt thì tự chuyển sang AI khác đã có khóa</label>
+<div class="msg" id="kMsg" role="status"></div>
+<div class="row"><button class="go" id="kLuu">Lưu và thử</button><button id="kXoa" hidden>Xóa khóa</button><button id="kDong">Đóng</button></div>
+<p class="kNho">Khóa chỉ lưu trong máy này và chỉ gửi thẳng tới hãng đã cấp nó. Đừng gửi khóa cho ai. Dựng Lẹ bản 1.8</p></div></dialog>
 <dialog id="dCai"><div class="g"><h2>Cài lên iPhone</h2><p>1. Bấm nút Chia sẻ (ô vuông có mũi tên lên) của Safari.<br>2. Kéo xuống, chọn “Thêm vào MH chính”.<br>3. Bấm Thêm. Từ giờ mở Dựng Lẹ bằng biểu tượng ngoài màn hình.</p><button class="go" id="cDong">Đã hiểu</button></div></dialog>
 <style>
 #app{padding-top:env(safe-area-inset-top);padding-bottom:max(4px,env(safe-area-inset-bottom))}
 body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 #dAI .row>*{flex:1 1 auto}
+#dAI .g>[hidden]{display:none}#dAI .kNho{font-size:12px;color:var(--m)}#dAI .seg button{min-height:42px;font-size:14px}
 @media(max-width:640px){#app{padding-top:env(safe-area-inset-top)!important;padding-bottom:max(4px,env(safe-area-inset-bottom))!important}header{gap:2px}header h1{font-size:16px;margin-right:4px;gap:7px}header h1 svg{width:26px;height:26px}header button:not(.go){padding:7px 8px;font-size:13px}header .go{padding:7px 12px}input:not([type=range],[type=checkbox],[type=file]),select,textarea{font-size:16px}#app[data-tab=mot] #undo,#app[data-tab=mot] #redo{display:none}}
 header h1 svg{flex:none}
 @media(max-width:640px){#app:not([data-tab=mot]) header h1{font-size:0;gap:0}#app:not([data-tab=mot]) #caiDat{display:none}}
 @media(max-width:400px){#caiDat:not([hidden])~#batAI{padding:7px 5px}}
 @media(max-width:380px){header h1{font-size:0;gap:0}}
 </style>
+<script src="ai.js"></script>
 <script src="dien-thoai.js"></script>
 <script src="kichban.js"></script>
 <script src="app.js"></script>

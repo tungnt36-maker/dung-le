@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kiểm tra đường nối AI</title>
+<style>body{font:16px/1.5 system-ui;background:#0b0b0d;color:#eee;max-width:480px;margin:auto;padding:24px}li{margin:10px 0}a{color:#ff6b3d}</style>
+<h1>Kiểm tra đường nối AI</h1><p>Máy này có gọi tới được từng hãng không. Trang này không dùng khóa và không gửi clip nào.</p><ul id="k"></ul><p><a href="./">Về Dựng Lẹ</a></p>
+<script>
+const j={'content-type':'application/json'},T=[['Gemini','https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{'x-goog-api-key':'khong-co-khoa'}],['ChatGPT','https://api.openai.com/v1/responses',{authorization:'Bearer khong-co-khoa'}],['Claude','https://api.anthropic.com/v1/messages',{'x-api-key':'khong-co-khoa','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}]];
+for(const[t,u,h]of T){const l=document.createElement('li');l.textContent=t+': đang thử…';k.append(l);fetch(u,{method:'POST',headers:{...j,...h},body:'{}'}).then(async r=>{const m=(await r.json().catch(()=>({}))).error?.message||'';l.textContent=t+': nối được (mã '+r.status+', '+m.slice(0,70)+')'},()=>l.textContent=t+': KHÔNG nối được từ mạng này')}
+</script></html>
