@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Dựng Lẹ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Dựng Lẹ">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Phòng dựng: than trung tính để màu video là thứ nổi nhất, một màu cam cho hành động chính */
+:root{color-scheme:dark;--b0:#0b0b0d;--b1:#151518;--b2:#1f1f24;--b3:#2d2d35;--t:#f4f2ef;--m:#a5a2ad;--a:#ff6a3d;--on:#1d0a03}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{background:var(--b0);color:var(--t);font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--b2);border-radius:10px;min-height:40px;padding:7px 14px;font-weight:600;transition:background .15s}
+button:hover{background:var(--b3)}button:disabled{opacity:.35;cursor:default}
+button.go{background:var(--a);color:var(--on);font-weight:700}button.go:hover{background:#ff8259}button.big{min-height:50px;font-size:15px;border-radius:12px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+input:not([type=range],[type=checkbox],[type=file]),select,textarea{width:100%;background:var(--b2);border:1px solid transparent;border-radius:10px;padding:9px 12px;min-height:42px;font-size:15px}
+input::placeholder,textarea::placeholder{color:#807d89}input:focus,textarea:focus,select:focus{border-color:var(--a);outline:0}
+textarea{resize:vertical;display:block}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--b3)}input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--b3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--t)}input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--t)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;flex:none}
+*{scrollbar-width:thin;scrollbar-color:#3a3a44 transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;gap:8px;padding:0 8px 8px;grid-template:"head head head" 56px "rail panel stage" minmax(0,1fr) "time time time" auto/72px clamp(290px,30vw,380px) minmax(0,1fr)}
+header{grid-area:head;display:flex;align-items:center;gap:6px;padding:0 6px}
+header h1{font:800 18px/1 "Be Vietnam Pro",sans-serif;margin:0 10px 0 0;display:flex;align-items:center;gap:9px;white-space:nowrap;letter-spacing:-.02em}
+header h1 svg{width:30px;height:30px}
+#name{background:none;max-width:260px;color:var(--m);font-weight:500;font-size:14px}#name:hover,#name:focus{background:var(--b2);color:var(--t)}
+header .sp{flex:1}header button{white-space:nowrap;flex:none}header button:not(.go){background:none;padding:7px 11px;color:var(--m)}header button:not(.go):hover{background:var(--b2);color:var(--t)}
+#stage{grid-area:stage;position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--b1);padding:14px 12px 10px;gap:10px}
+#glow{position:absolute;inset:-12%;width:124%;height:124%;opacity:.3;pointer-events:none}
+#wrap{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:10px;background:#000;box-shadow:0 18px 50px #000a;touch-action:none;display:block}
+#bar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#bar>div{display:flex;align-items:center;gap:8px}#bar>div:last-child{justify-content:flex-end}
+#bar button,#bar select{background:#0008;width:auto;min-height:38px;font-size:13px;white-space:nowrap;padding:6px 11px;max-width:126px;font-weight:600}
+#bar #play{width:48px;min-width:48px;flex:none;height:48px;border-radius:50%!important;padding:0!important;background:var(--t)!important;color:#111}#play svg{fill:currentColor}
+#clock{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;white-space:nowrap}
+#bar button[aria-pressed=true]{background:var(--t);color:#111}
+</style>
+<div id="app">
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff6a3d"/><path d="M9 8h6.500c5 0 8.500 3.200 8.500 8s-3.500 8-8.500 8H9z" fill="#1d0a03"/><path d="M14 12.200v7.600l6-3.800z" fill="#ff6a3d"/></svg>Dựng Lẹ</h1>
+  <input id="name" aria-label="Tên dự án" value="Cà phê phin">
+  <span class="sp"></span>
+  <button id="undo" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)"></button>
+  <button id="redo" aria-label="Làm lại" title="Làm lại (Ctrl+Shift+Z)"></button>
+  <button id="caiDat" hidden>Cài app</button><button id="batAI">Bật AI</button><button id="fresh">Mới</button>
+  <button id="export" class="go">Xuất video</button>
+</header>
+<main id="stage">
+  <canvas id="glow" width="90" height="160" aria-hidden="true"></canvas>
+  <div id="wrap"><canvas id="cv" width="540" height="960" aria-label="Màn hình xem trước"></canvas></div>
+  <div id="bar">
+    <div><select id="ratio" aria-label="Khung hình"><option value="9:16">9:16 dọc</option><option value="4:5">4:5 bảng tin</option><option value="1:1">1:1 vuông</option><option value="16:9">16:9 ngang</option></select></div>
+    <div><button id="play" aria-label="Phát hoặc dừng"></button><span id="clock">0:00 / 0:00</span></div>
+    <div><button id="safe" aria-pressed="false" title="Hiện vùng bị nút và mô tả của TikTok che">Vùng an toàn</button></div>
+  </div>
+</main>
+<style>
+#rail{grid-area:rail;display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none}
+#rail button{white-space:nowrap;letter-spacing:-.02em;background:none;border-radius:12px;font-size:13px;font-weight:500;line-height:1.2;padding:8px 2px;display:grid;justify-items:center;align-content:center;gap:4px;color:var(--m);min-height:54px;flex:1 1 54px;max-height:66px}
+#rail button:hover{color:var(--t)}#rail button[aria-selected=true]{background:var(--b2);color:var(--t)}#rail button[aria-selected=true] svg{color:var(--a)}
+#panel{grid-area:panel;background:var(--b1);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+#body{overflow-y:auto;flex:1;padding:18px}
+.tab{display:grid;gap:16px;align-content:start}
+.tab h2{font-size:19px;line-height:1.3;letter-spacing:-.015em;font-weight:700;margin:0}.tab h3{font-size:14px;font-weight:600;margin:8px 0 -8px}
+.tab p{margin:0;color:var(--m);font-size:13px}.tab h2+p{margin-top:-10px}
+label.f,.f{display:grid;gap:6px;font-size:13px;font-weight:600}label.f output{float:right;font-weight:500;color:var(--m)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.gr{flex:1}
+.drop{border:1.500px dashed #4a4a55;border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer;font-weight:600;display:block}
+.drop:hover,.drop.over{border-color:var(--a);background:#ff6a3d14}.drop small{display:block;font-weight:400;color:var(--m);font-size:13px;margin-top:2px}
+.seg{display:flex;background:var(--b2);border-radius:11px;padding:3px}.seg button{flex:1;background:none;min-height:36px;padding:4px 6px;font-size:13px;color:var(--m);border-radius:8px;font-weight:500;line-height:1.2}
+.seg button[aria-pressed=true]{background:#3a3a44;color:var(--t);font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{padding:6px 12px;font-size:13px;min-height:36px;font-weight:500;border-radius:18px}
+.pick button[aria-pressed=true]{background:var(--t);color:#111;font-weight:600}
+#styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#titlesSt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#styles button,#titlesSt button{height:64px;border-radius:10px;padding:0;background:#33333b center/cover;overflow:hidden;font-size:15px}#styles button[aria-pressed=true],#titlesSt button[aria-pressed=true]{box-shadow:0 0 0 2px var(--a)}#styles canvas,#titlesSt canvas{width:100%;height:100%;display:block}
+.media{display:grid;gap:6px}.media>div{display:flex;gap:10px;align-items:center;border-radius:10px;padding:4px}.media>div:hover{background:var(--b2)}
+.media img{width:38px;height:50px;object-fit:cover;border-radius:7px;flex:none}.media span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.media button{min-height:34px;padding:4px 10px;font-size:13px}
+.media>.cue{display:grid;grid-template-columns:54px 1fr 32px;gap:4px;padding:0}.cue input{font-size:14px!important;min-height:38px!important;padding:6px 8px!important}.cue input:first-child{text-align:center;color:var(--m);background:none!important;font-variant-numeric:tabular-nums}.cue button{padding:0!important;background:none!important;color:var(--m)}.cue.on input:nth-child(2){border-color:var(--a)}
+.ck{display:flex;gap:10px;align-items:center;font-size:14px;min-height:36px;cursor:pointer}.ck input{width:18px;height:18px;accent-color:var(--a);flex:none}
+.box{background:var(--b0);border-radius:14px;padding:14px;display:grid;gap:14px}summary{cursor:pointer;font-weight:600;list-style-position:inside}details[open]>summary{margin-bottom:12px}details .f{margin-bottom:12px}
+.score{display:flex;align-items:center;gap:14px}.score b{flex:none;font-size:64px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.score span{font-weight:600}.score small{font-weight:400;color:var(--m);font-size:13px}#gBar{height:8px}
+.grade{display:grid}.grade>div{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--b2);font-size:13px;color:var(--m)}.grade b{color:var(--t);font-size:14px}.grade em{font-style:normal;font-variant-numeric:tabular-nums}.grade>div::before{content:'';width:10px;height:10px;border-radius:50%;background:#e5484d}.grade>div[data-s=ok]::before{background:#57b592}.grade>div[data-s=mid]::before{background:#f0b429}.grade button{min-height:36px;padding:4px 14px}
+#coreBox span{color:var(--m);font-size:13px}.miss div{font-size:14px;color:var(--m)}.grade>.iss{grid-template-columns:1fr}.grade>.iss::before{display:none}
+.hk{display:grid;gap:6px}.hk button{text-align:left;display:grid;font-weight:400;padding:10px 12px}.hk small{color:var(--m);font-size:13px}.hk button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--a)}
+#q-steps{list-style:none;margin:0;padding:14px;background:var(--b0);border-radius:14px;display:grid;gap:10px;color:var(--m);font-size:14px}#q-steps li::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;background:var(--b3)}#q-steps li[data-s=on]{color:var(--t);font-weight:600}#q-steps li[data-s=on]::before{background:var(--a)}#q-steps li[data-s=ok]{color:var(--t)}#q-steps li[data-s=ok]::before{background:#57b592}
+.msg{font-size:13px;color:var(--m)}.msg progress{display:block;margin-top:8px}
+.sc{background:var(--b0);border-radius:12px;padding:12px;display:grid;gap:8px}.sc p{color:var(--m)}.sc b{font-size:13px}.sc textarea{min-height:64px}
+#pDem{font-size:13px;color:var(--m)}#pDem.qua{color:#ffb39a;font-weight:600}.post small{color:var(--m);font-size:12px}.post{display:grid}.post>div{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b2)}.post span{flex:1}.post button{min-height:34px;font-size:13px;padding:4px 11px}
+#aiGo{position:sticky;bottom:0;z-index:2;box-shadow:0 18px 0 6px var(--b1),0 -8px 14px 6px var(--b1)}
+a{color:#ff9a78;font-weight:600}progress{-webkit-appearance:none;appearance:none;width:100%;height:5px;border:0;border-radius:3px;background:var(--b3);overflow:hidden}progress::-webkit-progress-bar{background:var(--b3)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+</style>
+<nav id="rail" role="tablist" aria-label="Công cụ"></nav>
+<section id="panel">
+  <div id="body">
+    <div class="tab" id="t-mot">
+      <h2>Quay xong, bấm một nút</h2><p>AI chọn cảnh, viết lời, đọc, lên chữ, ghép nhạc và xuất video luôn.</p>
+      <div class="two"><label class="drop shot">Quay ngay<small>Mở camera</small><input id="q-cam" type="file" accept="video/*" capture="environment" hidden></label><label class="drop shot">Chọn clip<small>Nhiều clip một lúc</small><input id="q-file" type="file" accept="video/*,image/*" multiple hidden></label></div>
+      <div class="media" id="q-list"></div>
+      <label class="f">Nói gì với AI?<textarea id="q-note" rows="3" placeholder="Nồi chiên 5 lít, giá 890k, nhấn mạnh dễ rửa"></textarea></label>
+      <button class="go big" id="q-go">Dựng và xuất</button>
+      <ol id="q-steps" hidden></ol><div class="msg" id="q-msg" role="status"></div>
+    </div>
+    <div class="tab" id="t-ai">
+      <h2>Kể về món hàng, AI dựng phần còn lại</h2>
+      <label class="drop" id="drop">Thả clip hoặc ảnh vào đây<small>Nhận cả clip iPhone. File nằm lại trên máy bạn.</small><input id="file" type="file" accept="video/*,image/*" multiple hidden></label>
+      <p id="demoNote">Đang mở dự án mẫu dựng 3D. Thả clip của bạn vào là mẫu tự nhường chỗ.</p>
+      <label class="f">Bán gì?<input id="b-ten" placeholder="Cà phê phin rang mộc 500g"></label>
+      <label class="f">Điểm đáng mua<textarea id="b-diem" rows="2" placeholder="Rang mộc, không tẩm bơ, giao trong ngày"></textarea></label>
+      <div class="two"><label class="f">Giá bán<input id="b-gia" placeholder="129.000đ"></label><label class="f">Kêu gọi<input id="b-cta" placeholder="Bấm giỏ hàng"></label></div>
+      <div class="f">Mục tiêu<div class="seg" data-b="muc"></div></div>
+      <div class="f">Lời thoại<div class="seg" data-b="loi"></div></div>
+      <div class="f">Độ dài<div class="seg" data-b="dai"></div></div>
+      <div class="f">Nhịp dựng<div class="seg" data-b="nhip"></div></div>
+      <label class="f">Người xem đang vướng gì?<input id="b-vande" placeholder="Để trống thì AI tự tìm"></label>
+      <label class="f">Xem xong phải nhớ điều gì?<input id="b-y" placeholder="Một câu duy nhất, để trống thì AI tự tìm"></label>
+      <label class="f">Dặn thêm<input id="b-dan" placeholder="Mở đầu bằng cảnh rót cà phê"></label>
+      <label class="ck"><input type="checkbox" id="two" checked>Tổng biên tập soi lại và sửa (kỹ hơn, tốn thêm một lượt Claude)</label>
+      <button class="go big" id="aiGo">AI xem clip và dựng</button>
+      <button id="quick">Dựng nhanh, không dùng Claude</button>
+      <div class="msg" id="aiMsg" role="status">AI xem khung hình thu nhỏ và nghe lời nói trong clip, rồi chọn cảnh, viết lời, đọc và lên chữ. Cần bật AI ở góc trên. Chưa bật thì dùng Dựng nhanh.</div>
+      <div class="box" id="fixBox" hidden><label class="f">Muốn sửa gì cứ nói<textarea id="fix" rows="2" placeholder="Câu mở đầu gắt hơn, bỏ cảnh hai, nhạc chậm lại"></textarea></label><div class="pick" id="fixHint"></div><button id="fixGo" class="go">Sửa theo lời dặn</button></div>
+      <div class="box" id="coreBox" hidden><b>Bản chất video này</b><span id="coreAi"></span>
+        <label class="f">Người xem đang vướng gì<textarea id="k-vande" rows="2"></textarea></label><label class="f">Xem xong phải nhớ câu này<textarea id="k-y" rows="2"></textarea></label><span id="coreCh"></span><button id="coreGo">Dựng lại quanh ý này</button></div>
+      <details class="box"><summary>Sổ tay shop</summary><p style="margin-bottom:12px">AI đọc sổ này trước khi dựng mọi video.</p>
+        <label class="f">Tên shop<input id="s-ten"></label>
+        <label class="f">Giọng nói của shop<input id="s-giong" placeholder="Gần gũi, xưng mình, gọi khách là cả nhà"></label>
+        <label class="f">Từ không được dùng<input id="s-cam" placeholder="rẻ nhất, cam kết 100%"></label>
+        <label class="f">Từ máy hay nghe nhầm<textarea id="s-tu" rows="2" placeholder="ex = edit, sốp phin nhỏ = Shop Phin Nhỏ"></textarea></label></details>
+    </div>
+    <div class="tab" id="t-kb">
+      <h2>Kịch bản quay</h2><p>Chưa có clip? Lấy kịch bản trước, quay theo từng cảnh, rồi thả clip vào dựng.</p>
+      <div class="f">Kiểu video<div class="pick" data-b="kieu"></div></div>
+      <div class="f">Tông<div class="pick" data-b="tong"></div></div>
+      <label class="f">Xưng hô<input id="b-xung" placeholder="mình, cả nhà"></label>
+      <button class="go big" id="kbGo">Viết kịch bản</button>
+      <div class="msg" id="kbMsg" role="status">Dùng tên món, điểm đáng mua và giá ở mục Dựng AI.</div>
+      <div id="scenes" class="media"></div>
+      <div class="row" id="kbAct" hidden><button class="go gr" id="kbBuild">Đọc lời và ghép vào clip</button><button id="kbCopy">Chép</button></div>
+    </div>
+    <div class="tab" id="t-clip">
+      <h2>Clip</h2>
+      <button id="addBtn">Thêm clip hoặc ảnh</button>
+      <div class="media" id="media"></div>
+      <div class="box" id="clipBox"></div>
+      <h3>Dọn nhanh cả video</h3>
+      <div class="pick"><button id="silence">Cắt khoảng lặng</button><button id="filler">Cắt ờ, à, nói lặp</button><button id="beat">Khớp nhịp nhạc</button></div>
+      <div class="msg" id="clipMsg" role="status"></div>
+      <h3>Chuyển cảnh cho mọi clip</h3><div class="pick" id="trAll"></div>
+    </div>
+    <div class="tab" id="t-chu">
+      <h2>Phụ đề</h2>
+      <button class="go big" id="hear">Nghe và tạo phụ đề</button>
+      <div class="msg" id="hearMsg" role="status">Nghe tiếng Việt ngay trên máy bạn. Lần đầu tải bộ nghe 91 MB, sau đó dùng luôn.</div>
+      <div class="pick" id="styles"></div>
+      <label class="f"><span>Cỡ chữ <output id="o-size"></output></span><input id="c-size" type="range" min="40" max="130"></label>
+      <label class="f"><span>Vị trí dọc <output id="o-y"></output></span><input id="c-y" type="range" min="12" max="92"></label>
+      <div class="media" id="cues"></div>
+      <div class="row"><button id="addCue" class="gr">Thêm câu</button><button id="polish" class="gr">AI sửa chính tả</button></div>
+      <details class="box"><summary>Có sẵn lời thoại hoặc file SRT</summary>
+        <label class="f">Mỗi câu một dòng, đặt chữ giữa hai dấu * để tô màu<textarea id="lines" rows="4" placeholder="Sáng nào cũng cần một ly&#10;*Rang mộc* thơm từ lúc mở túi"></textarea></label>
+        <div class="row"><button id="spread">Rải theo giọng nói</button><label><input id="srtIn" type="file" accept=".srt" hidden><button id="srtBtn">Mở SRT</button></label><button id="srtOut">Lưu SRT</button></div></details>
+    </div>
+    <div class="tab" id="t-noi">
+      <h2>Chữ nổi</h2><div class="f">Kiểu tiêu đề<div id="titlesSt"></div></div><div class="f">Thêm chữ<div class="pick" id="addSt"></div></div>
+      <div class="box" id="stBox" hidden></div><p>Bấm vào chữ trên màn hình để sửa, kéo để đổi chỗ.</p>
+    </div>
+    <div class="tab" id="t-am">
+      <h2>Giọng đọc</h2>
+      <label class="f">Lời cần đọc, mỗi câu một dòng<textarea id="vText" rows="4" placeholder="Để trống thì đọc phụ đề đang có"></textarea></label>
+      <div class="pick" id="voices"></div>
+      <div class="two"><label class="f"><span>Tốc độ <output id="o-vs"></output></span><input id="v-speed" type="range" min="70" max="140"></label><label class="f"><span>Độ cao <output id="o-vp"></output></span><input id="v-pitch" type="range" min="82" max="118"></label></div>
+      <div class="row"><button class="go gr" id="tts">Đọc bằng giọng AI</button><button id="ttsTry">Nghe thử</button></div>
+      <div class="msg" id="vMsg" role="status">Đọc được giá tiền, số điện thoại, phần trăm. Lần đầu tải bộ giọng 160 MB, sau đó dùng luôn. Mạng yếu thì chọn Giọng nhẹ.</div>
+      <div class="pick"><button id="rec">Tự thu giọng</button><label><input id="vFile" type="file" accept="audio/*,video/*" hidden><button id="vBtn">Chọn file</button></label><button id="vDel">Bỏ giọng</button></div>
+      <label class="f"><span>Âm lượng giọng <output id="o-vv"></output></span><input id="v-vol" type="range" min="0" max="200"></label>
+      <h2>Nhạc nền</h2>
+      <div class="pick" id="music"></div>
+      <label><input id="mFile" type="file" accept="audio/*" hidden><button id="mBtn">Chọn nhạc của tôi</button></label>
+      <label class="f"><span>Âm lượng nhạc <output id="o-mv"></output></span><input id="m-vol" type="range" min="0" max="100"></label>
+      <label class="ck"><input type="checkbox" id="duck">Tự hạ nhạc khi có tiếng nói</label>
+      <label class="ck"><input type="checkbox" id="sfx">Hiệu ứng tiếng khi chuyển cảnh, hiện chữ</label>
+    </div>
+    <div class="tab" id="t-che">
+      <h2>Che mặt người lạ</h2><p>App tự tìm mặt nhỏ ở hậu cảnh rồi che mềm, bám theo người.</p>
+      <button class="go" id="maskGo">Tìm và che</button><div class="msg" id="maskMsg" role="status"></div><label class="ck"><input type="checkbox" id="mask">Tự che mỗi khi AI dựng</label>
+      <h2>Che thứ khác</h2><p>Biển số, số điện thoại, mã QR. Vùng này đứng yên; vật di chuyển thì nối nhiều vùng ngắn.</p>
+      <button id="addBlur">Thêm vùng che ở đây</button><div class="media" id="blurs"></div>
+    </div>
+    <div class="tab" id="t-cham">
+      <h2>Chấm điểm trước khi đăng</h2>
+      <div class="score"><b id="nScore">–</b><span>Nội dung<br><small id="nTxt"></small></span></div>
+      <div class="row"><button class="go gr" id="nGo">AI chấm nội dung</button><button class="gr" id="nFix">Chấm và sửa luôn</button></div><div class="msg" id="nMsg" role="status"></div>
+      <div class="grade" id="nList"></div><div class="box miss" id="miss" hidden></div>
+      <div class="score"><b id="gScore">–</b><span>Kỹ thuật<br><small>Đo chữ, nhịp, tiếng, độ nét. Không nói lên ý hay hay dở, cũng không hứa lượt xem.</small></span></div><progress id="gBar" max="100" value="0"></progress>
+      <button class="go" id="gAll" hidden>Sửa hết những gì app tự sửa được</button><div class="msg" id="gMsg" role="status"></div>
+      <div class="grade" id="gList"></div>
+      <div class="box" id="hkBox" hidden><b>Ba câu mở đầu để thử</b><div class="hk" id="hkList"></div><button class="go" id="hkAll">Xuất cả 3 bản để thử</button><div class="msg" id="hkMsg" role="status">Bấm một câu để đổi, cả lời đọc cũng đổi theo.</div><div class="post" id="hkOut"></div></div>
+      <p>Tiêu chí dựa trên hướng dẫn công khai của <a href="https://ads.tiktok.com/help/article/creative-best-practices" target="_blank" rel="noopener">TikTok</a> và <a href="https://support.google.com/google-ads/answer/14783551" target="_blank" rel="noopener">YouTube</a>. Trọng số do Dựng Lẹ đặt.</p>
+    </div>
+    <div class="tab" id="t-dang">
+      <h2>Viết bài và hashtag</h2>
+      <label class="f">Hashtag đang lên (không bắt buộc)<input id="p-trend" placeholder="Dán vài thẻ bạn thấy đang lên"></label>
+      <p style="margin-top:-6px">AI không biết hôm nay thẻ nào đang lên. Xem ở <a href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/vi" target="_blank" rel="noopener">bảng xu hướng của TikTok</a>, chọn Việt Nam, rồi dán thẻ hợp với món hàng.</p>
+      <button class="go big" id="postGo">AI viết bài và hashtag</button><div class="msg" id="postMsg" role="status"></div>
+      <div class="f">Đăng ở đâu<div class="pick" id="pNen"></div></div>
+      <label class="f">Bài đăng<textarea id="cap" rows="9" placeholder="Bấm nút trên để AI viết, hoặc tự gõ vào đây"></textarea></label><span id="pDem" role="status"></span>
+      <div class="f" id="pThemBox" hidden>Bấm để thêm hoặc bỏ thẻ<div class="pick" id="pThem"></div></div>
+      <div class="two"><button id="capCopy">Chép bài</button><button id="capMo"></button></div>
+      <div id="pPhu" hidden><div class="post" id="pPhuIn"></div></div>
+      <div class="f">Tiêu đề để chọn<div class="post" id="titles"></div></div>
+      <details class="box"><summary>Nguồn mở đang dùng</summary><p>Nghe tiếng Việt: Zipformer viet_iter3 (Apache-2.0). Giọng đọc: Supertonic 3 của Supertone (Open RAIL-M: phải ghi rõ là giọng AI, không giả giọng người khác, không lừa đảo), giọng nhẹ Piper VAIS-1000 (CC BY 4.0). ONNX Runtime (MIT). Nhận khuôn mặt: face-api (MIT). Đọc clip HEVC: hevc.js (MIT). Mediabunny (MPL-2.0), bộ nén AAC từ FFmpeg (LGPL-2.1).</p></details>
+    </div>
+  </div>
+</section>
+<style>
+#time{grid-area:time;background:var(--b1);border-radius:16px;user-select:none;-webkit-user-select:none;overflow:hidden}
+#tools{display:flex;gap:2px;padding:6px 10px 4px;align-items:center;overflow-x:auto;scrollbar-width:none}
+#tools button{background:none;color:var(--m);font-size:13px;padding:4px 10px;min-height:34px;white-space:nowrap;flex:none}#tools button:hover{background:var(--b2);color:var(--t)}#tools button svg{width:17px;height:17px;margin-right:6px;vertical-align:-4px}
+#tools input{width:120px;margin-left:auto;flex:none}
+#tl{overflow:auto;position:relative;height:218px;padding-bottom:8px}#in{position:relative;min-width:100%}
+.tr{position:relative;height:28px;margin-bottom:4px}.tr.c{height:58px}
+.tr>i{position:sticky;left:0;z-index:4;font:500 13px/28px "Be Vietnam Pro",sans-serif;color:var(--m);background:var(--b1);padding-left:14px;width:74px;display:inline-block;height:100%;white-space:nowrap}.tr.c>i{line-height:58px}
+.tr::before{content:"";position:absolute;left:74px;right:0;top:0;bottom:0;background:#ffffff07;border-radius:6px}
+#ruler{height:26px;position:relative;font-size:13px;color:#86838f;cursor:pointer;touch-action:none}#ruler b{position:absolute;font-weight:400;padding-left:5px;line-height:22px;border-left:1px solid #3a3a44}
+.it{position:absolute;top:0;height:100%;border-radius:7px;overflow:hidden;font:500 13px/28px "Be Vietnam Pro",sans-serif;padding:0 9px;white-space:nowrap;cursor:grab;touch-action:pan-x}
+.it.on{box-shadow:inset 0 0 0 2px var(--t);touch-action:none;z-index:3}
+.it::before,.it::after{content:"";position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;z-index:2}.it::before{left:0}.it::after{right:0}.it.on::before,.it.on::after{background:var(--t)}
+.it.k{padding:0;background:#2d2d35}.film{display:flex;height:100%}.film u{flex:none;height:100%;background-repeat:no-repeat}
+.it.k span{position:absolute;left:12px;top:5px;background:#0b0b0dcc;border-radius:5px;padding:0 7px;line-height:20px}
+.it.k svg,.it.v svg{position:absolute;left:0;bottom:0;width:100%;height:18px;fill:#ffffffb0}
+.it.s{background:#7a3420;color:#ffd9cb}.it.q{background:#34343d}.it.b{background:#20485a;color:#c9ecfb}.it.v{background:#1f4a3d;color:#c6f0df}.it.v svg{height:100%;fill:#57b592;opacity:.55}.it.v span{position:relative}.it.m{background:#2a2a4a;color:#cfcdf5;cursor:default}
+#head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--a);z-index:5;pointer-events:none}#head::before{content:"";position:absolute;left:-5px;top:2px;width:12px;height:14px;border-radius:3px 3px 6px 6px;background:var(--a)}
+dialog{border:0;border-radius:20px;padding:24px;background:var(--b1);color:var(--t);width:min(420px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;box-shadow:0 30px 80px #000}dialog::backdrop{background:#000b}
+dialog h2{margin:0;font-size:21px;letter-spacing:-.02em}dialog .g{display:grid;gap:16px}dialog p,#dNote,#dTxt{margin:0;color:var(--m);font-size:13px}dialog video{width:100%;max-height:44vh;background:#000;border-radius:12px}dialog .row>*{flex:1}.links a{background:var(--b2);border-radius:10px;padding:9px;text-align:center;text-decoration:none;color:var(--t);font-size:14px}
+#job{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:21;width:min(420px,calc(100vw - 24px));background:var(--b2);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-weight:500;box-shadow:0 12px 40px #000c;font-variant-numeric:tabular-nums}#job progress{grid-column:1/-1}#job button{min-height:34px;padding:4px 12px;background:var(--b3)}
+#pill{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:19;background:#0b0b0de6;border:1px solid #3a3a44;border-radius:22px;padding:10px 18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;font-weight:500;max-width:min(520px,92vw);box-shadow:0 12px 40px #000a}#pill i{width:10px;height:10px;border-radius:50%;background:var(--a);animation:pu 1s ease-in-out infinite alternate}@keyframes pu{to{opacity:.25;transform:scale(.7)}}#pill progress{width:100%}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--t);color:#111;border-radius:12px;padding:11px 18px;z-index:20;max-width:min(460px,92vw);font-weight:500;box-shadow:0 12px 40px #000a}
+@media(max-width:900px){#app{grid-template-columns:66px minmax(260px,300px) minmax(0,1fr)}#rail button{font-size:13px}#bar{grid-template-columns:auto auto}#safe{display:none}#bar>div:last-child{display:none}}
+@media(max-width:640px){
+ #app{gap:6px;padding:0 6px 4px;grid-template:"head" 50px "stage" 34% "time" auto "panel" minmax(0,1fr) "rail" 56px/minmax(0,1fr)}
+ #rail{flex-direction:row;overflow-x:auto}#rail button{flex:0 0 64px;min-height:52px}#name{display:none}#app[data-tab=mot] #time{display:none}#tl{height:134px}.tr{height:22px;margin-bottom:2px}.tr>i,.it{line-height:22px}.tr.c{height:44px}.tr.c>i{line-height:44px}#ruler{height:22px}#tools input{display:none}header{padding:0 2px}#stage{padding:8px}#bar #play{width:42px;min-width:42px;height:42px}#body{padding:14px}
+}
+@media(max-height:700px) and (min-width:641px){#tl{height:152px}}
+</style>
+<section id="time" aria-label="Dòng thời gian">
+  <div id="tools"><button id="split"></button><button id="dup"></button><button id="del"></button><input id="zoom" type="range" min="12" max="160" value="52" aria-label="Phóng to dòng thời gian"></div>
+  <div id="tl"><div id="in"></div></div>
+</section>
+</div>
+<dialog id="dlg"><div class="g">
+  <h2 id="dTitle">Xuất video</h2>
+  <div class="g" id="dSet"><div class="two"><label class="f">Độ nét<select id="x-res"><option value="720">720p, nhanh</option><option value="1080" selected>1080p, nét</option></select></label><label class="f">Khung hình/giây<select id="x-fps"><option>30</option><option>60</option></select></label></div><p id="dInfo"></p></div>
+  <div class="g" id="dRun" hidden><progress id="dBar" max="1" value="0"></progress><span id="dTxt" role="status"></span></div>
+  <div class="g" id="dOut" hidden><video id="dVid" controls playsinline></video><span id="dNote"></span><div class="box"><b>Đăng lên đâu?</b><div class="pick"><button id="dCap">Chép nội dung đăng</button></div><div class="row links"><a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/reels/create" target="_blank" rel="noopener">Facebook</a><a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube</a></div></div></div>
+  <div class="row"><button class="go" id="dGo">Bắt đầu xuất</button><button id="dClose">Đóng</button></div>
+</div></dialog>
+<dialog id="ask"><div class="g"><h2 id="askT"></h2><div class="row"><button class="go" id="askY">Đồng ý</button><button id="askN">Thôi</button></div></div></dialog>
+<div id="job" role="status" hidden><span id="jobT"></span><button id="jobX">Dừng</button><progress id="jobP" max="1" value="0"></progress></div>
+<div id="pill" role="status" hidden><i></i><span id="pillT"></span><progress id="pillP" max="1" value="0" hidden></progress></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dAI"><div class="g"><h2>Bật AI</h2>
+<p>Không bật vẫn dựng được: Một chạm và Dựng nhanh sẽ viết lời theo mẫu. Bật lên thì Claude xem clip, chọn cảnh và viết lời riêng cho món hàng.</p>
+<label class="f">API key Claude<input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
+<p>Lấy key ở <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, cần nạp tiền trước. Key chỉ lưu trong máy này và chỉ gửi thẳng tới Claude. Đừng đưa máy có key cho khách.</p>
+<div class="msg" id="kMsg" role="status"></div>
+<div class="row"><button class="go" id="kLuu">Lưu và thử</button><button id="kXoa" hidden>Xóa key</button><button id="kDong">Đóng</button></div></div></dialog>
+<dialog id="dCai"><div class="g"><h2>Cài lên iPhone</h2><p>1. Bấm nút Chia sẻ (ô vuông có mũi tên lên) của Safari.<br>2. Kéo xuống, chọn “Thêm vào MH chính”.<br>3. Bấm Thêm. Từ giờ mở Dựng Lẹ bằng biểu tượng ngoài màn hình.</p><button class="go" id="cDong">Đã hiểu</button></div></dialog>
+<style>
+#app{padding-top:env(safe-area-inset-top);padding-bottom:max(4px,env(safe-area-inset-bottom))}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
+#dAI .row>*{flex:1 1 auto}
+@media(max-width:640px){#app{padding-top:env(safe-area-inset-top)!important;padding-bottom:max(4px,env(safe-area-inset-bottom))!important}header{gap:2px}header h1{font-size:16px;margin-right:4px;gap:7px}header h1 svg{width:26px;height:26px}header button:not(.go){padding:7px 8px;font-size:13px}header .go{padding:7px 12px}input:not([type=range],[type=checkbox],[type=file]),select,textarea{font-size:16px}#app[data-tab=mot] #undo,#app[data-tab=mot] #redo{display:none}}
+header h1 svg{flex:none}
+@media(max-width:640px){#app:not([data-tab=mot]) header h1{font-size:0;gap:0}#app:not([data-tab=mot]) #caiDat{display:none}}
+@media(max-width:400px){#caiDat:not([hidden])~#batAI{padding:7px 5px}}
+@media(max-width:380px){header h1{font-size:0;gap:0}}
+</style>
+<script src="dien-thoai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
