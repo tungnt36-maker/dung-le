@@ -12,9 +12,9 @@ const say = (type, data = {}, tr) => postMessage({ id: job, type, ...data }, tr 
 const DB = 'dungle-ai-1';
 const db = () => new Promise((r, j) => { const q = indexedDB.open(DB, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
 const idb = async (mode, f) => { try { const d = await db(); return await new Promise((r, j) => { const q = f(d.transaction('f', mode).objectStore('f')); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }); } catch { return undefined; } };
-async function files(names) {
-  const total = names.reduce((a, n) => a + SIZE[n], 0), out = [];
-  let got = 0, net = false;
+async function files(names, base = 0, all = 0) {
+  const total = all || names.reduce((a, n) => a + SIZE[n], 0), out = [];
+  let got = base, net = false;
   for (const n of names) {
     let b = await idb('readonly', s => s.get(n));
     if (!b || b.byteLength !== SIZE[n]) {
@@ -128,10 +128,12 @@ function phon(t, m) {
 let st;
 const join = a => { const o = new Uint8Array(a.reduce((n, b) => n + b.length, 0)); let p = 0; for (const b of a) { o.set(b, p); p += b.length; } return o; };
 const loadSt = () => st ??= (async () => {
-  await runtime(); const N = Object.keys(SIZE).filter(n => n.startsWith('st')), F = await files(N), g = p => join(N.map((n, i) => [n, F[i]]).filter(([n]) => p.test(n)).map(x => x[1]));
-  say('stage', { text: 'Đang khởi động giọng đọc' });
-  const v = g(/^stvoice/), x = g(/^stidx/), f = new Float32Array(v.buffer.slice(v.byteOffset + 48, v.byteOffset + v.length));
-  const o = { dp: await sess(g(/^std/)), te: await sess(g(/^ste/)), ve: await sess(g(/^stv\d/)), vo: await sess(g(/^sto/)), idx: new Int32Array(x.buffer.slice(x.byteOffset, x.byteOffset + x.length)), ttl: i => f.slice(i * 12800, i * 12800 + 12800), sd: i => f.slice(128000 + i * 128, 128128 + i * 128) };
+  await runtime(); const N = Object.keys(SIZE).filter(n => n.startsWith('st')), all = N.reduce((a, n) => a + SIZE[n], 0); let got = 0;
+  /* nạp từng mô hình một rồi thả ra ngay, không giữ cả bộ cùng lúc */
+  const g = async p => { const L = N.filter(n => p.test(n)), F = await files(L, got, all); got += L.reduce((a, n) => a + SIZE[n], 0); return F.length > 1 ? join(F.splice(0)) : F[0]; };
+  const nap = async p => { const b = await g(p); say('stage', { text: 'Đang khởi động giọng đọc' }); return sess(b); };
+  const v = await g(/^stvoice/), x = await g(/^stidx/), f = new Float32Array(v.buffer.slice(v.byteOffset + 48, v.byteOffset + v.length));
+  const o = { ve: await nap(/^stv\d/), te: await nap(/^ste/), vo: await nap(/^sto/), dp: await nap(/^std/), idx: new Int32Array(x.buffer.slice(x.byteOffset, x.byteOffset + x.length)), ttl: i => f.slice(i * 12800, i * 12800 + 12800), sd: i => f.slice(128000 + i * 128, 128128 + i * 128) };
   return o;
 })().catch(e => { st = null; throw e; });
 const randn = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
