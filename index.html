@@ -103,6 +103,7 @@ label.f,.f{display:grid;gap:6px;font-size:13px;font-weight:600}label.f output{fl
 .msg{font-size:13px;color:var(--m)}.msg progress{display:block;margin-top:8px}
 .sc{background:var(--b0);border-radius:12px;padding:12px;display:grid;gap:8px}.sc p{color:var(--m)}.sc b{font-size:13px}.sc textarea{min-height:64px}
 #pDem{font-size:13px;color:var(--m)}#pDem.qua{color:#ffb39a;font-weight:600}.post small{color:var(--m);font-size:12px}.post{display:grid}.post>div{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b2)}.post span{flex:1}.post button{min-height:34px;font-size:13px;padding:4px 11px}
+#q-goi{display:grid;gap:8px}#q-du{color:var(--t)!important;font-weight:500}#q-goiIn button{min-height:40px;padding:6px 14px}
 #aiGo{position:sticky;bottom:0;z-index:2;box-shadow:0 18px 0 6px var(--b1),0 -8px 14px 6px var(--b1)}
 a{color:#ff9a78;font-weight:600}progress{-webkit-appearance:none;appearance:none;width:100%;height:5px;border:0;border-radius:3px;background:var(--b3);overflow:hidden}progress::-webkit-progress-bar{background:var(--b3)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
 </style>
@@ -110,11 +111,13 @@ a{color:#ff9a78;font-weight:600}progress{-webkit-appearance:none;appearance:none
 <section id="panel">
   <div id="body">
     <div class="tab" id="t-mot">
-      <h2>Quay xong, bấm một nút</h2><p>AI chọn cảnh, viết lời, đọc, lên chữ, ghép nhạc và xuất video luôn.</p>
+      <h2>Quay xong, bấm một nút</h2><p>App chọn cảnh, viết lời, đọc, lên chữ, ghép nhạc và xuất video luôn.</p>
       <div class="two"><label class="drop shot">Quay ngay<small>Mở camera</small><input id="q-cam" type="file" accept="video/*" capture="environment" hidden></label><label class="drop shot">Chọn clip<small>Nhiều clip một lúc</small><input id="q-file" type="file" accept="video/*,image/*" multiple hidden></label></div>
       <div class="media" id="q-list"></div>
-      <label class="f">Nói gì với AI?<textarea id="q-note" rows="3" placeholder="Nồi chiên 5 lít, giá 890k, nhấn mạnh dễ rửa"></textarea></label>
+      <label class="f">Bán món gì?<textarea id="q-note" rows="2" placeholder="Gà rán giòn cay, giá 89k, chiên tại chỗ"></textarea></label>
+      <div id="q-goi" hidden><p id="q-du" role="status"></p><div class="pick" id="q-goiIn"></div><p>Chỉ bấm điều đúng với món của bạn.</p></div>
       <button class="go big" id="q-go">Dựng và xuất</button>
+      <button id="q-lai" hidden>Dựng kiểu khác</button>
       <ol id="q-steps" hidden></ol><div class="msg" id="q-msg" role="status"></div>
     </div>
     <div class="tab" id="t-ai">
@@ -279,7 +282,7 @@ dialog h2{margin:0;font-size:21px;letter-spacing:-.02em}dialog .g{display:grid;g
 <p>Không bật vẫn dựng được: Một chạm và Dựng nhanh sẽ viết lời theo mẫu. Bật lên thì Claude xem clip, chọn cảnh và viết lời riêng cho món hàng.</p>
 <label class="f">API key Claude<input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
 <p>Lấy key ở <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, cần nạp tiền trước. Key chỉ lưu trong máy này và chỉ gửi thẳng tới Claude. Đừng đưa máy có key cho khách.</p>
-<div class="msg" id="kMsg" role="status"></div><p>Dựng Lẹ bản 1.1</p>
+<div class="msg" id="kMsg" role="status"></div><p>Dựng Lẹ bản 1.2</p>
 <div class="row"><button class="go" id="kLuu">Lưu và thử</button><button id="kXoa" hidden>Xóa key</button><button id="kDong">Đóng</button></div></div></dialog>
 <dialog id="dCai"><div class="g"><h2>Cài lên iPhone</h2><p>1. Bấm nút Chia sẻ (ô vuông có mũi tên lên) của Safari.<br>2. Kéo xuống, chọn “Thêm vào MH chính”.<br>3. Bấm Thêm. Từ giờ mở Dựng Lẹ bằng biểu tượng ngoài màn hình.</p><button class="go" id="cDong">Đã hiểu</button></div></dialog>
 <style>
@@ -293,6 +296,7 @@ header h1 svg{flex:none}
 @media(max-width:380px){header h1{font-size:0;gap:0}}
 </style>
 <script src="dien-thoai.js"></script>
+<script src="kichban.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
