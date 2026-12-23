@@ -28,7 +28,7 @@ addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i),d
  /* iPhone mở bằng Safari: chỉ chỗ cài */
  const ios=/iPhone|iPad/.test(navigator.userAgent),cai=matchMedia('(display-mode:standalone)').matches||navigator.standalone;let moi;
  const h=$('caiDat');if(!A&&!cai){addEventListener('beforeinstallprompt',e=>{e.preventDefault();moi=e;h.hidden=false});if(ios)h.hidden=false;h.onclick=async()=>{if(moi){moi.prompt();moi=null;h.hidden=true}else $('dCai').showModal()}}$('cDong').onclick=()=>$('dCai').close();
- if(!A&&'serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+ if(!A&&'serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const cu=navigator.serviceWorker?.controller;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(cu){const t=$('toast');t.textContent='Có bản mới. Đóng hẳn app rồi mở lại để dùng.';t.hidden=false;setTimeout(()=>t.hidden=true,8000)}})}
  navigator.storage?.persist?.().catch(()=>{});
 });
 })();
