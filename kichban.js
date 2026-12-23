@@ -42,7 +42,7 @@ function viet(f,seed=0){const o=tuPhieu(f),N=NG[o.ng],ngan=f.dai==='s15',xem=f.m
  const ds=MO[o.ng].map(h=>h(k)).filter(Boolean).map(([h,s])=>({hook:h,say:s||h})),i0=seed%ds.length,hs=[...ds.slice(i0),...ds.slice(0,i0)].slice(0,3),mo=hs[0];
  let u=[...o.uu];if(k.u&&mo.hook.includes(k.u)&&u.length>1)u=[k.u,...u.filter(x=>x!==k.u)];
  const nhom=[];for(const x of u.slice(0,ngan?3:6)){const l=nhom.at(-1);if(l&&u.length>3&&(l+x).length<38&&!l.includes(','))nhom[nhom.length-1]=l+', '+x;else nhom.push(x)}
- const nh=NOI[seed%NOI.length],sc=[{say:mo.say,vai:'mo'}];nhom.forEach((x,i)=>{const w=x.split(' ');sc.push({say:hoa((!i&&mo.hook.includes(x.split(',')[0])?'Có đây: ':nh[Math.min(i===nhom.length-1&&i>1?3:i,3)])+(w.length<=5?`*${x}*`:x))+'.',vai:i?'y':'chinh'})});
+ const nh=NOI[seed%NOI.length],sc=[{say:mo.say,vai:'mo'}];nhom.forEach((x,i)=>{const w=x.split(' ');sc.push({say:hoa((!i&&mo.hook.includes(x.split(',')[0])?'Có đây: ':nh[Math.min(i===nhom.length-1&&i>1?3:i,3)])+(w.length<=5?`*${x}*`:x))+'.',vai:i?'y':'chinh',chu:hoa(x)})});
  if(nhom.length<2&&!ngan)for(const x of(LOT[o.ng]||LOT.x).slice(nhom.length?1:0))sc.push({say:x,vai:'lot'});
  if(o.gia&&!mo.say.includes(k.gia))sc.push({say:`Giá *${k.gia}*.`,vai:'gia'});
  if(o.km)sc.push({say:`Đang *${o.km}*.`,vai:'km'});
