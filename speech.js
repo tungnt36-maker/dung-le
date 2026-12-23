@@ -112,6 +112,7 @@ const WORD = { tiktok: 'tích tóc', facebook: 'phây búc', shop: 'sốp', shop
 const LET = { a: 'a', b: 'bê', c: 'xê', d: 'đê', đ: 'đê', e: 'e', f: 'ép', g: 'gờ', h: 'hát', i: 'i', j: 'gi', k: 'ca', l: 'lờ', m: 'mờ', n: 'nờ', o: 'o', p: 'pê', q: 'quy', r: 'rờ', s: 'ét', t: 'tê', u: 'u', v: 'vê', w: 'vê kép', x: 'ích', y: 'y', z: 'dét' };
 export function speakable(t) {
   return t.normalize('NFC').toLowerCase().replace(/\*/g, '')
+    .replace(/(một|\/)\s*(kg|gr|g|ml|m2|cm|mm|l|m|h)(?![\p{L}\d])/giu, (_, a, u) => ' một ' + (u.toLowerCase() === 'kg' ? 'ki lô' : UNIT[u.toLowerCase()]) + ' ')
     .replace(/(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?\s?(vnđ|vnd|mah|đ|k|tr|kg|gr|g|ml|m2|cm|mm|gb|l|m|w|h|s|%|")?(?![\p{L}\d])/gu, (_, n, dec, u) => ' ' + (/^0\d{7,}$/.test(n) ? n.split('').map(c => D1[c]).join(' ') : num(+n.replace(/[.,]/g, ''))) + (dec ? ' phẩy ' + num(+dec) : '') + (u ? ' ' + UNIT[u] : '') + ' ')
     .replace(/\d+/g, n => ' ' + num(+n) + ' ').replace(/&/g, ' và ').replace(/\+/g, ' cộng ').replace(/[…;:()\[\]"“”–—/|]+/g, ', ').replace(/\s+/g, ' ').trim();
 }
